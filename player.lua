@@ -8,6 +8,7 @@ function player.new(playerX, playerY)
     instance.health = 100
     instance.speed = 10
     instance.acceleration = 0.1
+    instance.isParrying = false
     return instance
 end
 
