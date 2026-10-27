@@ -12,6 +12,10 @@ function player.new(playerX, playerY)
     return instance
 end
 
+function player.load()
+
+end 
+
 function player:update(dt)
 
     if love.keyboard.isDown("a") then
