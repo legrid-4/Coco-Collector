@@ -1,5 +1,3 @@
-io.stdout:setvbuf('no')
-
 
 local menu = {}
 menu.__index = menu
@@ -14,22 +12,21 @@ function menu.new()
     return instance 
 end
 
+
+
 function menu.update()
 
 end
 
 function menu:draw()
     local margin = 40
-    --local i = 1
     love.graphics.print("welcome",400,100,0 , 3, 3)
     for i, v in ipairs(self.selectors) do
         print("is at")
-        --love.graphics.setColor(unpack(self.selectors[i][4]))
         if i == self.selectedIndex then
-            love.graphics.setColor(0,1,0)
-            --love.graphics.print(i, self.s)
+            love.graphics.setColor(unpack(self.selectors[i][6]))
         else
-            love.graphics.setColor(1,1,1)
+            love.graphics.setColor(unpack(self.selectors[i][5]))
         end
       
         love.graphics.print(i,40,30)
@@ -60,7 +57,7 @@ function menu:keypressed(key)
 
     if key == "return" then
         if self.selectors[self.selectedIndex][1] == "play" then
-            
+            gamestate:changeState(playing.new())
         elseif self.selectors[self.selectedIndex][1] == "quit" then
             love.event.quit()
         end

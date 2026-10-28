@@ -10,14 +10,12 @@ function gsm.new()
     return instance
 end
 
-function gsm:load()
-    if type(self.currentState.load) then
-    self.currentState:load()
-    end
-end
 
 function gsm:changeState(newState)
     self.currentState = newState
+     if self.currentState.load then
+    self.currentState:load()
+    end
 end
 
 function gsm:update(dt)
@@ -33,7 +31,7 @@ function gsm:draw()
 end
 
 function gsm:keypressed(key)
-    if self.currentState ~= nil then
+    if self.currentState.keypressed ~= nil then
         self.currentState:keypressed(key)
     end
 end

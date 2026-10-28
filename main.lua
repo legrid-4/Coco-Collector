@@ -1,24 +1,24 @@
 
 local menu = require("menuS")
-local gsm = require("GameStateManager")
-local play = require("playS")
+GSM = require("GameStateManager")
+playing = require("playS")
 -- should i have written comments?
 
 local gMenu 
-local gamestate
-local playing
+
 
 function love.load()
     will = love.graphics.newImage("sprites/noname.png")
      
-     gamestate = gsm.new()
+     gamestate = GSM.new()
      gamestate:changeState(menu.new())
-     
+
 end
 
 function love.update(dt)
         --
         gamestate:update(dt)
+        
 end
 
 function love.draw()
