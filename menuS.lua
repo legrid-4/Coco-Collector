@@ -14,12 +14,17 @@ end
 
 
 
+function menu:load()
+    will = love.graphics.newImage("sprites/noname.png")
+end
+
 function menu.update()
 
 end
 
 function menu:draw()
     local margin = 40
+    --menu display
     love.graphics.print("welcome",400,100,0 , 3, 3)
     for i, v in ipairs(self.selectors) do
         print("is at")
@@ -37,11 +42,14 @@ function menu:draw()
         
         
     end
+    love.graphics.setColor(1,1,1)
     love.graphics.print(tostring(self.selectedIndex), 30,30)
+    love.graphics.draw(will,400,250 ,nil,0.1)
     love.graphics.setColor(1,1,1)
 end
 
 function menu:keypressed(key)
+    --selection
     if key == "w" then
         self.selectedIndex = self.selectedIndex - 1
         if self.selectedIndex < 1 then
