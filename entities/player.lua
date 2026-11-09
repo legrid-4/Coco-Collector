@@ -9,9 +9,10 @@ local max_health = 100
 function player.new(playerX, playerY)
    local instance =  setmetatable({}, player)
     instance.x = playerX
-    instance.y = playerY
+    instance.y = playerY 
     instance.health = max_health
     instance.speed = 600
+    instance.horzVelocity = 0
     instance.gravity = -9.8
     instance.vertVelocity = 100
     instance.acceleration = 0.1
@@ -22,6 +23,7 @@ function player.new(playerX, playerY)
     instance.width = 50
     instance.flashTimer = 0
     instance.damageTaken = false
+    instance.parryCooldown = 1
     return instance
 end
 
@@ -31,21 +33,23 @@ end
 
 function player:update(dt)
     --player controls
+    self.horzVelocity = 0
     if love.keyboard.isDown("a") then
-        self.x = self.x - (self.speed * dt)
-    end
-
-    if love.keyboard.isDown("d") then
-        self.x = self.x + (self.speed * dt)
+        self.horzVelocity = -self.speed
+    elseif love.keyboard.isDown("d") then
+        self.horzVelocity = self.speed
     end
     --gravity and parry
     self.vertVelocity = self.vertVelocity - self.gravity 
     self.y = self.y + self.vertVelocity * dt
+    self.parryCooldown = self.parryCooldown - dt
     self.parryWindow = self.parryWindow - dt
+    self.x = self.x + self.horzVelocity * dt
     
     --parry window
     if self.parryWindow <= 0 then
         self.isParrying = false
+        
     end
 
    
@@ -81,22 +85,24 @@ end
 function player:keypressed(key)
     --jump
     if key == "w" and self.isOnground then 
-        self.vertVelocity = -100   
+        self.vertVelocity = -120   
         self.y = self.y + self.vertVelocity 
         self.isOnground = false
     end
     --parry
-    if key == "l" then
+    if self.parryCooldown <= 0 and key == "l" then
         self.parryWindow = parry_window
         self.isParrying = true
-
+        self.parryCooldown = self.parryCooldown + 0.5
     end
 end
 
 function player:takeDamage(amount)
+    if self.health > 0 then
     self.health = self.health - amount
     self.damageTaken = true
     self.flashTimer = flash_window
+    end
 end
 
 return player 

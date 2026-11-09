@@ -9,4 +9,11 @@ function u.collisionCheck(obj1, obj2)
     return false
 end
 
+function u.showPoint(obj)
+    love.graphics.rectangle("fill", obj.x, obj.y, 1, 300)
+end
+
+function u.detectLedge(obj1,obj2)
+    
+end
 return u

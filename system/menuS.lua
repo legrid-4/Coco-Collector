@@ -15,7 +15,7 @@ end
 
 
 function menu:load()
-    will = love.graphics.newImage("sprites/noname.png")
+   will = love.graphics.newImage("sprites/noname.png")
 end
 
 function menu.update()
@@ -65,7 +65,7 @@ function menu:keypressed(key)
 
     if key == "return" then
         if self.selectors[self.selectedIndex][1] == "play" then
-            gamestate:changeState(playing.new())
+            gamestate:changeState(Playing.new())
         elseif self.selectors[self.selectedIndex][1] == "quit" then
             love.event.quit()
         end
