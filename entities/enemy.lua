@@ -9,13 +9,15 @@ function enemy.new(ex, ey, cl)
     instance.health = 100
     instance.x = ex
     instance.y = ey
-    instance.width = 50
-    instance.height = 50
+    instance.width = 25
+    instance.height = 25
     instance.speed = 100
     instance.timer = shoot_time
     instance.coolDown = cl
     instance.damageTaken = false
     instance.flashTimer = 0
+    instance.gravity = -9.8
+    instance.vertVelocity = 100
     return instance
 end
 
@@ -24,8 +26,11 @@ function enemy:load()
 end
 
 function enemy:update(dt, projectileList)
+    self.vertVelocity = self.vertVelocity - self.gravity
+    self.y = self.y + self.vertVelocity *dt
     self.timer = self.timer - dt
-    self.x = self.x + self.speed * dt
+    --self.x = self.x + self.speed * dt
+    
     if self.timer <= 0 then
         local projectile = prjctile.new(self.x, self.y  + self.height/ 2 - 15)
         table.insert(projectileList, projectile)

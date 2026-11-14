@@ -11,7 +11,7 @@ function love.load()
      
      gamestate = GSM.new()
      gamestate:changeState(menu.new())
-    print("son")
+    
 end
 
 function love.update(dt)

@@ -19,8 +19,8 @@ function player.new(playerX, playerY)
     instance.isParrying = false
     instance.parryWindow = 0
     instance.isOnground = false 
-    instance.height = 50
-    instance.width = 50
+    instance.height = 25
+    instance.width = 25
     instance.flashTimer = 0
     instance.damageTaken = false
     instance.parryCooldown = 1
@@ -85,7 +85,7 @@ end
 function player:keypressed(key)
     --jump
     if key == "w" and self.isOnground then 
-        self.vertVelocity = -120   
+        self.vertVelocity = -90
         self.y = self.y + self.vertVelocity 
         self.isOnground = false
     end

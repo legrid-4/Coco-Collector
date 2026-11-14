@@ -14,6 +14,12 @@ function u.showPoint(obj)
 end
 
 function u.detectLedge(obj1,obj2)
-    
+    if obj1.x <= obj2.x and obj1.speed < 0 then
+        return true
+    elseif obj1.x + obj1.width >= obj2.x + obj2.width and obj1.speed > 0 then
+        return true
+    end
+    return false
 end
+
 return u

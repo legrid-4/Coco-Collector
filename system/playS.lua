@@ -13,7 +13,7 @@ function play.new()
     instance.ground = nil
     instance.projectiles = {}
     instance.enemies = {}
-    instance.enemy1 = nil
+    instance.platforms = {}
     instance.platform1 = nil
     instance.platform2 = nil
     return instance
@@ -21,74 +21,46 @@ end
 
 function play:load()
      self.player1 = Player.new(300,100)
-     --self.enemy1 = Enemy.new(50,350)
-     self.ground = platfrms.new(0,400, 800, 100)
-     self.platform1 = platfrms.new(100,300,200, 50)
-     self.platform2 = platfrms.new(550, 250, 200, 50 )
-     table.insert(self.enemies, Enemy.new(self.platform1.x, 250, 2))
-     table.insert(self.enemies, Enemy.new(self.ground.x, 350, 3))
+     table.insert(self.platforms,platfrms.new(0,400, 800, 50))
+     table.insert(self.platforms,platfrms.new(100,250,100, 25))
+     table.insert(self.platforms,platfrms.new(550, 250, 100, 25 ))
+     table.insert(self.enemies, Enemy.new(self.platforms[2], 250, 2))
+     table.insert(self.enemies, Enemy.new(self.platforms[2], 350, 3))
 end
 
 function play:update(dt)
     self.player1:update(dt)
     
 
-    if self.player1.y >= self.ground.y - 50 then
-        self.player1.y = self.ground.y - 50
-        self.player1.vertVelocity = 0
-        self.player1.isOnground = true
-    end
+    for i = #self.platforms, 1, -1 do 
+        local plat = self.platforms[i]  
+        local overX = math.min(self.player1.x + self.player1.width - plat.x, plat.x + plat.width - self.player1.x)
+        local overY = math.min(self.player1.y + self.player1.height - plat.y, plat.y + plat.height - plat.y)
 
-
-    local overX = math.min(self.player1.x + self.player1.width - self.platform1.x, self.platform1.x + self.platform1.width - self.player1.x)
-    local overY = math.min(self.player1.y + self.player1.height - self.platform1.y, self.platform1.y + self.platform1.height - self.platform1.y)
-
-    if Utils.collisionCheck(self.player1, self.platform1) then
-        if overX < overY then
-            if self.player1.x + self.player1.width/2  < self.platform1.x + self.platform1.width/2  then
-                self.player1.x = self.platform1.x - self.player1.width
-            elseif self.player1.x + self.player1.width/2 > self.platform1.x + self.platform1.width/2  then
-                self.player1.x = self.platform1.x + self.platform1.width 
+        if Utils.collisionCheck(self.player1, plat) then
+            if overX < overY then
+                if self.player1.x + self.player1.width/2  < plat.x + plat.width/2  then
+                    self.player1.x = plat.x - self.player1.width
+                elseif self.player1.x + self.player1.width/2 > plat.x + plat.width/2  then
+                    self.player1.x = plat.x + plat.width 
+                end
+                self.player1.horzVelocity = 0
             end
-            self.player1.horzVelocity = 0
         end
-    end
-    local over1X = math.min(self.player1.x + self.player1.width - self.platform2.x, self.platform2.x + self.platform2.width - self.player1.x)
-    local over2Y = math.min(self.player1.y + self.player1.height - self.platform2.y, self.platform2.y + self.platform2.height - self.platform2.y)
-    if Utils.collisionCheck(self.player1, self.platform2) then
-        if over1X < over2Y then
-            if self.player1.horzVelocity > 0 then
-                self.player1.x = self.platform2.x - self.player1.width
-            elseif self.player1.horzVelocity< 0 then
-                self.player1.x = self.platform2.x + self.platform2.width 
+
+
+
+        if Utils.collisionCheck(self.player1, plat) then
+            if self.player1.vertVelocity > 0 then
+            self.player1.y = plat.y - self.player1.height
+                self.player1.isOnground = true
+            self.player1.vertVelocity = 0
+            elseif self.player1.vertVelocity < 0 then
+                self.player1.y = plat.y + plat.height
             end
-            self.player1.horzVelocity = 0
         end
+
     end
-
-
-    if Utils.collisionCheck(self.player1, self.platform1) then
-        if self.player1.vertVelocity > 0 then
-           self.player1.y = self.platform1.y - self.player1.height
-            self.player1.isOnground = true
-           self.player1.vertVelocity = 0
-        elseif self.player1.vertVelocity < 0 then
-            self.player1.y = self.platform1.y + self.platform1.height
-        end
-    end
-
-    
-    if Utils.collisionCheck(self.player1, self.platform2) then
-        if self.player1.vertVelocity > 0 then
-           self.player1.y = self.platform2.y - self.player1.height
-            self.player1.isOnground = true
-           self.player1.vertVelocity = 0
-        elseif self.player1.vertVelocity < 0 then
-            self.player1.y = self.platform2.y + self.platform2.height
-        end
-    end
-
-
 
     for i = #self.projectiles, 1, -1  do 
         local pro = self.projectiles[i]
@@ -123,6 +95,7 @@ function play:update(dt)
         if self.enemies[i].health == 0 then
             table.remove(self.enemies, i)
         end
+       
     end
 end
 
@@ -131,23 +104,48 @@ function play:draw()
     for i,pro in ipairs(self.projectiles) do
         if pro.show then
             pro:draw()
+            
         end
     end
 
     for i, ene in ipairs(self.enemies) do
         ene:draw()
-
+        love.graphics.print(self.enemies[1].speed,500,50,0,1,1)
     end
-    self.ground:draw()
-    self.platform1:draw()
-    self.platform2:draw()
+    
+    for i,plat in ipairs(self.platforms) do
+        plat:draw()
+        
+    end
   
-    Utils.showPoint(self.platform1)
+  
+    
 end
 
 function play:keypressed(key)
     self.player1:keypressed(key)
+    if key == "r" then
+        self:restart()
+    end
 end
 
+function play:restart()
+    self.player1.x = 300
+    self.player1.y = 300
+    for i = #self.enemies, 1, -1 do
+        local en = self.enemies[i]
+        if i == 1 then
+            en.x = self.platforms[2].x
+            en.y = 250
+            en.speed = 100
+        else
+            en.x = self.platforms[1].x
+            en.y = 350
+        end
+
+    end
+    
+
+end
 
 return play
