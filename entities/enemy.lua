@@ -63,3 +63,4 @@ function enemy:takeDamage(amount)
 end
 
 return enemy
+

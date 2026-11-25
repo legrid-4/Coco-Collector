@@ -160,25 +160,19 @@ end
 function play:restart()
     self.player1.x = 300
     self.player1.y = 300
-    for i = #self.enemies, 1, -1 do
-        local en = self.enemies[i]
-        if i == 1 and en ~= nil then
-            en.x = self.platforms[2].x
-            en.y = 250
-            en.speed = 100
-        elseif i == 2  then
-            en.x = self.platforms[1].x
-            en.y = 350
-        end
-        if i == 1 and en == nil then
-            table.insert(self.enemies, Enemy.new(self.platforms[2].x, 200, 2))
-        elseif i == 2 and en == nil then
-            table.insert(self.enemies, Enemy.new(self.platforms[2].x, 350, 3))
+    if #self.enemies == 0 then
+        table.insert(self.enemies, Enemy.new(self.platforms[2].x, 200, 2))
+        table.insert(self.enemies, Enemy.new(self.platforms[2].x, 350, 2))
+    else
+        for i = #self.enemies, 1, -1 do
+            local en = self.enemies[i]
+            if self.enemies[i] == nil and i == 1 then
+                table.insert(self.enemies, Enemy.new(self.platforms[2].x, 200, 2))
+            elseif self.enemies[i] == nil and i == 2 then
+                table.insert(self.enemies, Enemy.new(self.platforms[2].x, 350, 2))
+            end
         end
     end
-    
-
-
 end
 
 return play
