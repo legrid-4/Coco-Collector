@@ -22,4 +22,8 @@ function u.detectLedge(obj1,obj2)
     return false
 end
 
+function u.prin(str)
+    love.graphics.print(str,500,50,0,1,1)
+end
+
 return u

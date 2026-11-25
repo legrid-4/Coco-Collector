@@ -18,6 +18,7 @@ function enemy.new(ex, ey, cl)
     instance.flashTimer = 0
     instance.gravity = -9.8
     instance.vertVelocity = 100
+    instance.dead = false
     return instance
 end
 
@@ -26,13 +27,11 @@ function enemy:load()
 end
 
 function enemy:update(dt, projectileList)
-    self.vertVelocity = self.vertVelocity - self.gravity
-    self.y = self.y + self.vertVelocity *dt
     self.timer = self.timer - dt
     --self.x = self.x + self.speed * dt
     
     if self.timer <= 0 then
-        local projectile = prjctile.new(self.x, self.y  + self.height/ 2 - 15)
+        local projectile = prjctile.new(self.x, self.y  + self.height/ 2 - 15,self)
         table.insert(projectileList, projectile)
         self.timer = self.timer + self.coolDown
     end

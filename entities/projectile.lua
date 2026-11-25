@@ -2,17 +2,21 @@
 local Projectile = {}
 Projectile.__index = Projectile
 
-function Projectile.new(px, py)
+function Projectile.new(px, py, enemy)
     local instance = setmetatable({}, Projectile)
     instance.x = px
     instance.y = py
+    instance.tie = enemy
     instance.speed = 400
-    instance.damage = 10
+    instance.angle = 0
+    instance.turnSpeed = 0
+    instance.homing = true
+    instance.damage = 50
     instance.show = true
     instance.height = 12.5
     instance.width = 12.5
     instance.reflected = false
-    instance.flip = false
+
     return instance
 end
 
@@ -20,8 +24,20 @@ function Projectile:load()
     
 end
 
-function Projectile:update(dt)
-    self.x = self.x + self.speed *dt
+function Projectile:update(dt, obj, homing)
+    if not self.reflected and homing then
+        self.angle = math.atan2(obj.y - self.y, obj.x - self.x)
+        self.x = self.x + math.cos(self.angle) * self.speed * dt
+        self.y = self.y + math.sin(self.angle) * self.speed* dt
+    elseif self.reflected and self.tie == obj and homing  then
+        self.angle = math.atan2(obj.y - self.y, obj.x - self.x)
+        self.x = self.x + math.cos(self.angle) * self.speed * dt
+        self.y = self.y + math.sin(self.angle) * self.speed * dt
+    end
+    if not homing then
+        self.speed = -self.speed
+       self.x = self.x + self.speed *dt
+    end
 end
 
 function Projectile:draw()
@@ -51,8 +67,8 @@ function Projectile:reverse()
      self.speed = -self.speed
 end
 
-function Projectile:flipDirection()
-    self.flip = true
+function Projectile:DeadOwnwer()
+    self.dead = true
 end
 
 
