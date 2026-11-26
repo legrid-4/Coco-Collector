@@ -13,8 +13,8 @@ function Projectile.new(px, py, enemy)
     instance.homing = true
     instance.damage = 50
     instance.show = true
-    instance.height = 12.5
-    instance.width = 12.5
+    instance.height = 10
+    instance.width = 10
     instance.reflected = false
 
     return instance

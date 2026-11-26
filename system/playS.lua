@@ -14,21 +14,29 @@ function play.new()
     instance.projectiles = {}
     instance.enemies = {}
     instance.platforms = {}
+    instance.waveNum = 1
+    instance.waveDelay = 3
+    instance.waveTimer = 0
     return instance
 end
 
 function play:load()
      self.player1 = Player.new(300,100)
-     table.insert(self.platforms, platfrms.new(0,400, 800, 50))
-     table.insert(self.platforms, platfrms.new(100,250,100, 25))
-     table.insert(self.platforms, platfrms.new(550, 250, 100, 25 ))
+     table.insert(self.platforms, platfrms.new(0,400, 800, 35))
+     table.insert(self.platforms, platfrms.new(100,250,75, 18))
+     table.insert(self.platforms, platfrms.new(550, 250, 75, 18))
      table.insert(self.enemies, Enemy.new(self.platforms[2].x, 200, 2))
      table.insert(self.enemies, Enemy.new(self.platforms[2].x, 350, 3))
 end
 
 function play:update(dt)
     self.player1:update(dt)
-    
+    if #self.enemies == 0 then
+        self.waveTimer = self.waveTimer + dt
+        if self.waveTimer >= self.waveDelay then
+            self:spawnWave()
+        end
+    end
 
     for i = #self.platforms, 1, -1 do 
         local plat = self.platforms[i]
@@ -76,7 +84,7 @@ function play:update(dt)
                 end
             end
         end
-         if #self.enemies == 0 then
+         if #self.enemies == 0 and pro.reflected then
                 pro:update(dt, nil, false)
             end
         for j = #self.enemies , 1, -1 do
@@ -108,27 +116,7 @@ function play:update(dt)
             end
     end
 end
---[[
 
-
- for j = #self.projectiles , 1, -1 do
-            local pro = self.projectiles[j]
-            if pro.reflected then
-                pro:update(dt,en)
-            end
-            if Utils.collisionCheck(en, pro) and pro.reflected then
-                pro.show = false
-                en:takeDamage(pro.damage)
-                table.remove(self.projectiles, j)
-            end
-        
-            if en.health == 0 then
-                en.dead = true
-                table.remove(self.enemies, i)
-            end
-        end
-
-]]
 
 function play:draw()
     self.player1:draw()
@@ -160,19 +148,30 @@ end
 function play:restart()
     self.player1.x = 300
     self.player1.y = 300
+    
+end
+
+function play:spawnWave()
+    self.waveNum = self.waveNum + 1
     if #self.enemies == 0 then
-        table.insert(self.enemies, Enemy.new(self.platforms[2].x, 200, 2))
-        table.insert(self.enemies, Enemy.new(self.platforms[2].x, 350, 2))
-    else
-        for i = #self.enemies, 1, -1 do
-            local en = self.enemies[i]
-            if self.enemies[i] == nil and i == 1 then
-                table.insert(self.enemies, Enemy.new(self.platforms[2].x, 200, 2))
-            elseif self.enemies[i] == nil and i == 2 then
-                table.insert(self.enemies, Enemy.new(self.platforms[2].x, 350, 2))
-            end
-        end
+        if self.waveNum == 2 then
+            table.insert(self.enemies, Enemy.new(self.platforms[2].x, 200, 2))
+            table.insert(self.enemies, Enemy.new(self.platforms[2].x, 350, 2))
+            table.insert(self.enemies, Enemy.new(self.platforms[3].x, 350, 2))
+        elseif self.waveNum == 3 then
+            table.insert(self.enemies, Enemy.new(self.platforms[2].x, 200, 2))
+            table.insert(self.enemies, Enemy.new(self.platforms[2].x, 350, 2))
+            table.insert(self.enemies, Enemy.new(self.platforms[3].x, 350, 2))
+            table.insert(self.enemies, Enemy.new(self.platforms[1].x, 200, 2))
+        elseif self.waveNum == 4 then
+            table.insert(self.enemies, Enemy.new(self.platforms[2].x, 200, 2))
+            table.insert(self.enemies, Enemy.new(self.platforms[2].x, 350, 2))
+            table.insert(self.enemies, Enemy.new(self.platforms[3].x, 350, 2))
+            table.insert(self.enemies, Enemy.new(self.platforms[1].x, 200, 2))
+            table.insert(self.enemies, Enemy.new(500 , 200, 2))
+        end 
     end
+    self.waveTimer = 0
 end
 
 return play

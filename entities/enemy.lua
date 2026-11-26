@@ -9,8 +9,8 @@ function enemy.new(ex, ey, cl)
     instance.health = 100
     instance.x = ex
     instance.y = ey
-    instance.width = 25
-    instance.height = 25
+    instance.width = 18
+    instance.height = 18
     instance.speed = 100
     instance.timer = shoot_time
     instance.coolDown = cl
@@ -25,7 +25,7 @@ end
 function enemy:load()
 
 end
-
+ 
 function enemy:update(dt, projectileList)
     self.timer = self.timer - dt
     --self.x = self.x + self.speed * dt

@@ -19,8 +19,8 @@ function player.new(playerX, playerY)
     instance.isParrying = false
     instance.parryWindow = 0
     instance.isOnground = false 
-    instance.height = 25
-    instance.width = 25
+    instance.height = 18
+    instance.width = 18
     instance.flashTimer = 0
     instance.damageTaken = false
     instance.parryCooldown = 1
