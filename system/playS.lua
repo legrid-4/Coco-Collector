@@ -113,7 +113,7 @@ function play:update(dt)
          if en.health == 0 then
                 en.dead = true
                 table.remove(self.enemies, i)
-            end
+        end
     end
 end
 
