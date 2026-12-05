@@ -3,7 +3,7 @@ local prjctile = require("entities.projectile")
 local Utils = require("system.utils")
 local Enemy = require("entities.enemy")
 local platfrms = require("entities.platform")
-
+local menu = require("system.menuS")
 local play = {}
 play.__index = play
 
@@ -17,20 +17,49 @@ function play.new()
     instance.waveNum = 1
     instance.waveDelay = 3
     instance.waveTimer = 0
+    instance.waveEnd = 5
+    instance.status = "play"
+    instance.startTimer = 3
+    instance.startDelay = 0
     return instance
 end
 
 function play:load()
+   --[[ local bgm = love.audio.newSource("sounds/Izar - End of my life - 01 End of my life.mp3", "stream")
+    bgm:setLooping(true)
+    bgm:play()]]
      self.player1 = Player.new(300,100)
-     table.insert(self.platforms, platfrms.new(0,400, 800, 35))
-     table.insert(self.platforms, platfrms.new(100,250,75, 18))
-     table.insert(self.platforms, platfrms.new(550, 250, 75, 18))
+     table.insert(self.platforms, platfrms.new(0,500, 800, 30)) --ground
+     table.insert(self.platforms, platfrms.new(100,150,75, 14)) -- top 2
+     table.insert(self.platforms, platfrms.new(550, 150, 75, 14))
+     table.insert(self.platforms,platfrms.new(550, 450, 75, 14) ) --bottom 2
+     table.insert(self.platforms,platfrms.new(350, 375, 75, 14) )
+     table.insert(self.platforms,platfrms.new(200, 300, 75, 14) ) -- middle 2
+     table.insert(self.platforms,platfrms.new(375, 225, 75, 14) )
+     table.insert(self.platforms,platfrms.new(0, 350, 35, 14) ) --side 2
+     table.insert(self.platforms,platfrms.new(765, 350, 35, 14) )
+     table.insert(self.platforms,platfrms.new(600, 350, 75, 14) ) -- right platform
      table.insert(self.enemies, Enemy.new(self.platforms[2].x, 200, 2))
      table.insert(self.enemies, Enemy.new(self.platforms[2].x, 350, 3))
 end
 
 function play:update(dt)
+    if self.status == "pause" or self.status == "win" then
+        return
+    elseif self.status == "gameover" then
+        self.startTimer = self.startTimer - dt
+        if self.startTimer <= self.startDelay then
+            self:restart()
+            self.startTimer = 3
+            self.status = "play"
+        else
+            return
+        end
+    end
     self.player1:update(dt)
+    if self.player1.health <= 0 then
+        self.status = "gameover"
+    end
     if #self.enemies == 0 then
         self.waveTimer = self.waveTimer + dt
         if self.waveTimer >= self.waveDelay then
@@ -95,11 +124,9 @@ function play:update(dt)
             if Utils.collisionCheck(en, pro) and pro.reflected then
                 pro.show = false
                 en:takeDamage(pro.damage)
-        
+                
                 table.remove(self.projectiles, i)
             end
-        
-           
         end
        
         if pro:offScreen() then
@@ -115,8 +142,10 @@ function play:update(dt)
                 table.remove(self.enemies, i)
         end
     end
+    if self.waveNum > self.waveEnd then
+        self.status = "win"
+    end
 end
-
 
 function play:draw()
     self.player1:draw()
@@ -129,25 +158,76 @@ function play:draw()
 
     for i, ene in ipairs(self.enemies) do
         ene:draw()
-           Utils.prin(tostring(self.enemies[i].dead))
+        
     end
-
+   -- Utils.prin(self.player1.parryCooldown, 50)
+    --Utils.prin(self.player1.parryWindow, 100)
+    Utils.prin("wave: " .. self.waveNum,50 )
     for i,plat in ipairs(self.platforms) do
         plat:draw()
         
+    end
+    if self.status == "gameover" then
+        love.graphics.print("GAME OVER", 300,100, 0, 2, 2)
+        love.graphics.print("Restart in: " .. self.startTimer, 300,150)
+    elseif self.status == "win" then
+        love.graphics.print("YOU WIN!", 300, 100, 0, 3, 3)
+        love.graphics.print("you get a coco and a cookie!", 300,200)
+        love.graphics.print("restart? [Y]/[N] ", 300, 300)
+    end
+    if self.status == "pause" then
+        
+        love.graphics.setColor(0,0,0,0.8)
+        love.graphics.rectangle("fill",0,0, 800, 600)
+        love.graphics.setColor(1,1,1,1)
+        love.graphics.print("press space to continue", 100, 200,0,3,3)
+        love.graphics.print("press r to restart", 100, 300,0,3,3)
+        love.graphics.print("press q to return to main menu", 100,400,0, 3, 3)
     end
 end
 
 function play:keypressed(key)
     self.player1:keypressed(key)
-    if key == "r" then
-        self:restart()
+    
+    if key == "p" then
+        self.status = "pause"
+    end
+
+    if self.status == "pause" then
+        if key == "space" then
+            self.status = "play"
+        elseif key == "r" then
+            self.status = "play"
+            self:restart()
+        elseif key == "q" then
+            gamestate:changeState(menu.new())
+        end
+    end
+    if self.status == "win" then
+        if key == "y" then
+            self:restart()
+        elseif key == "n" then
+            gamestate:changeState(menu.new())
+        end
     end
 end
 
 function play:restart()
     self.player1.x = 300
     self.player1.y = 300
+    self.player1.health = 100
+    self.waveNum = 1
+    for i,v in ipairs(self.enemies) do
+        table.remove(self.enemies, i)
+    end
+    for i,v in ipairs(self.projectiles) do
+        table.remove(self.projectiles, i)
+    end
+    for i,v in ipairs(self.projectiles) do
+        table.remove(self.projectiles, i)
+    end
+    table.insert(self.enemies, Enemy.new(self.platforms[2].x, 200, 2))
+    table.insert(self.enemies, Enemy.new(self.platforms[2].x, 350, 2))
     
 end
 
@@ -161,13 +241,13 @@ function play:spawnWave()
         elseif self.waveNum == 3 then
             table.insert(self.enemies, Enemy.new(self.platforms[2].x, 200, 2))
             table.insert(self.enemies, Enemy.new(self.platforms[2].x, 350, 2))
-            table.insert(self.enemies, Enemy.new(self.platforms[3].x, 350, 2))
-            table.insert(self.enemies, Enemy.new(self.platforms[1].x, 200, 2))
+            table.insert(self.enemies, Enemy.new(self.platforms[8].x, 350, 2))
+            table.insert(self.enemies, Enemy.new(self.platforms[9].x, 200, 2))
         elseif self.waveNum == 4 then
             table.insert(self.enemies, Enemy.new(self.platforms[2].x, 200, 2))
             table.insert(self.enemies, Enemy.new(self.platforms[2].x, 350, 2))
-            table.insert(self.enemies, Enemy.new(self.platforms[3].x, 350, 2))
-            table.insert(self.enemies, Enemy.new(self.platforms[1].x, 200, 2))
+            table.insert(self.enemies, Enemy.new(self.platforms[8].x, self.platforms[8].y + 14, 2))
+            table.insert(self.enemies, Enemy.new(self.platforms[9].x, 200, 2))
             table.insert(self.enemies, Enemy.new(500 , 200, 2))
         end 
     end

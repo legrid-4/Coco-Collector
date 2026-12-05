@@ -9,8 +9,8 @@ function enemy.new(ex, ey, cl)
     instance.health = 100
     instance.x = ex
     instance.y = ey
-    instance.width = 18
-    instance.height = 18
+    instance.width = 14
+    instance.height = 14
     instance.speed = 100
     instance.timer = shoot_time
     instance.coolDown = cl

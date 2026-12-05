@@ -7,21 +7,21 @@ function Projectile.new(px, py, enemy)
     instance.x = px
     instance.y = py
     instance.tie = enemy
-    instance.speed = 400
+    instance.speed = 350
     instance.angle = 0
     instance.turnSpeed = 0
     instance.homing = true
-    instance.damage = 50
+    instance.damage = 25
     instance.show = true
-    instance.height = 10
-    instance.width = 10
+    instance.height = 8
+    instance.width = 8
     instance.reflected = false
 
     return instance
 end
 
 function Projectile:load()
-    
+
 end
 
 function Projectile:update(dt, obj, homing)
@@ -33,8 +33,8 @@ function Projectile:update(dt, obj, homing)
         self.angle = math.atan2(obj.y - self.y, obj.x - self.x)
         self.x = self.x + math.cos(self.angle) * self.speed * dt
         self.y = self.y + math.sin(self.angle) * self.speed * dt
-    end
-    if not homing then
+    
+    elseif not homing or self.tie.dead then
         self.speed = -self.speed
        self.x = self.x + self.speed *dt
     end
@@ -54,6 +54,7 @@ function Projectile:draw()
         self.x - self.width, self.y + self.height/2
         )
     end
+    --love.graphics.rotate(self.angle)
 end
 
 function Projectile:offScreen()

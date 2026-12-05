@@ -4,14 +4,14 @@ player.__index = player
 
 local parry_window = 0.2
 local flash_window = 0.2
-local max_health = 100
+local max_health = 10000
 
 function player.new(playerX, playerY)
    local instance =  setmetatable({}, player)
     instance.x = playerX
     instance.y = playerY 
     instance.health = max_health
-    instance.speed = 600
+    instance.speed = 500
     instance.horzVelocity = 0
     instance.gravity = -9.8
     instance.vertVelocity = 100
@@ -19,11 +19,11 @@ function player.new(playerX, playerY)
     instance.isParrying = false
     instance.parryWindow = 0
     instance.isOnground = false 
-    instance.height = 18
-    instance.width = 18
+    instance.height = 14
+    instance.width = 14
     instance.flashTimer = 0
     instance.damageTaken = false
-    instance.parryCooldown = 1
+    instance.parryCooldown = 0
     return instance
 end
 
@@ -42,22 +42,26 @@ function player:update(dt)
     --gravity and parry
     self.vertVelocity = self.vertVelocity - self.gravity 
     self.y = self.y + self.vertVelocity * dt
-    self.parryCooldown = self.parryCooldown - dt
-    self.parryWindow = self.parryWindow - dt
+    
     self.x = self.x + self.horzVelocity * dt
     
     --parry window
-    if self.parryWindow <= 0 then
-        self.isParrying = false
-        
+    if self.parryCooldown >= 0  then
+        self.parryCooldown = self.parryCooldown - dt
     end
-
+    if self.isParrying then 
+        self.parryWindow = self.parryWindow - dt
+        if self.parryWindow <= 0 then
+            self.isParrying = false
+            
+        end
+    end
    
     --damage display    
     self.flashTimer = self.flashTimer - dt
     if self.flashTimer <= 0 then
             self.damageTaken = false
-        end
+    end
 end
 
 function player:draw()
@@ -90,10 +94,11 @@ function player:keypressed(key)
         self.isOnground = false
     end
     --parry
-    if self.parryCooldown <= 0 and key == "l" then
+    if  key == "l" and self.parryCooldown <= 0 then
+        self.parryCooldown = self.parryCooldown + 0.3
         self.parryWindow = parry_window
         self.isParrying = true
-        self.parryCooldown = self.parryCooldown + 0.5
+       
     end
 end
 
