@@ -24,6 +24,7 @@ function player.new(playerX, playerY)
     instance.flashTimer = 0
     instance.damageTaken = false
     instance.parryCooldown = 0
+    instance.healed = false
     return instance
 end
 
@@ -60,8 +61,14 @@ function player:update(dt)
     --damage display    
     self.flashTimer = self.flashTimer - dt
     if self.flashTimer <= 0 then
-            self.damageTaken = false
+        if self.damageTaken then
+        self.damageTaken = false
+        elseif self.healed then
+            self.healed = false
+        end
     end
+
+    
 end
 
 function player:draw()
@@ -78,9 +85,12 @@ function player:draw()
         love.graphics.setColor(1,0,0)
         --love.graphics.print(self.flashTimer , 10, 50,0, 1,1)
         --love.graphics.print(tostring(self.damageTaken), 10, 100, 0, 1, 1)
+     elseif self.healed then
+        love.graphics.setColor(0,1,0)
      else
         love.graphics.setColor(1,1,1)
      end
+
     
     love.graphics.print("health: " .. self.health , 10,10, 0 , 3, 3)
     love.graphics.setColor(1,1,1)
@@ -106,6 +116,14 @@ function player:takeDamage(amount)
     if self.health > 0 then
     self.health = self.health - amount
     self.damageTaken = true
+    self.flashTimer = flash_window
+    end
+end
+
+function player:heal(amount)
+    if self.health > 0 then
+    self.health = self.health + amount
+    self.healed = true
     self.flashTimer = flash_window
     end
 end

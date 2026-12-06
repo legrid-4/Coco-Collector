@@ -139,6 +139,7 @@ function play:update(dt)
         en:update(dt, self.projectiles)
          if en.health == 0 then
                 en.dead = true
+                self.player1:heal(25)
                 table.remove(self.enemies, i)
         end
     end
@@ -206,6 +207,7 @@ function play:keypressed(key)
     if self.status == "win" then
         if key == "y" then
             self:restart()
+            self.status = "play"
         elseif key == "n" then
             gamestate:changeState(menu.new())
         end
