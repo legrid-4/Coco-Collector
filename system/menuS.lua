@@ -5,8 +5,9 @@ menu.__index = menu
 function menu.new()
     local instance  = setmetatable({}, menu)
     instance.selectors = {
-       { "play", 400,  400, 3, {1,1,1},   {0,1,0} },
-        { "quit",  400, 500, 3 ,{1,1,1},  {0,1,0} }
+       { "play", 400,  300, 2, {1,1,1},   {0,1,0} },
+       { "controls", 400,  400, 2, {1,1,1},   {0,1,0} },
+        { "quit",  400, 500, 2 ,{1,1,1},  {0,1,0} }
     }
     instance.selectedIndex = 1
     return instance 
@@ -44,7 +45,8 @@ function menu:draw()
     end
     love.graphics.setColor(1,1,1)
     love.graphics.print(tostring(self.selectedIndex), 30,30)
-    love.graphics.draw(will,400,250 ,nil,0.1)
+    love.graphics.draw(will,400,200 ,nil,0.1)
+    love.graphics.print("w and s to for selcting", 100, 200, 0, 2, 2)
     love.graphics.setColor(1,1,1)
 end
 
@@ -52,14 +54,14 @@ function menu:keypressed(key)
     --selection
     if key == "w" then
         self.selectedIndex = self.selectedIndex - 1
-        if self.selectedIndex < 1 then
+        if self.selectedIndex < 2 then
             self.selectedIndex = 1
         end
         
     elseif key == "s" then
         self.selectedIndex = self.selectedIndex + 1
-        if self.selectedIndex > 1 then
-            self.selectedIndex = 2
+        if self.selectedIndex > 2 then
+            self.selectedIndex = 3
         end
     end
 
@@ -68,6 +70,8 @@ function menu:keypressed(key)
             gamestate:changeState(Playing.new())
         elseif self.selectors[self.selectedIndex][1] == "quit" then
             love.event.quit()
+        elseif self.selectors[self.selectedIndex][1] == "controls" then
+            gamestate:changeState(Controls.new())
         end
     end
 end

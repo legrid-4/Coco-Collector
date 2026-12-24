@@ -1,5 +1,3 @@
--- this does stuff for states
--- i hope it works
 local gsm = {}
 gsm.__index = gsm
 

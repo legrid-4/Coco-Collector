@@ -16,7 +16,6 @@ function Projectile.new(px, py, enemy)
     instance.height = 8
     instance.width = 8
     instance.reflected = false
-
     return instance
 end
 
@@ -54,7 +53,6 @@ function Projectile:draw()
         self.x - self.width, self.y + self.height/2
         )
     end
-    --love.graphics.rotate(self.angle)
 end
 
 function Projectile:offScreen()

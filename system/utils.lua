@@ -26,4 +26,12 @@ function u.prin(str, y)
     love.graphics.print(str,500,y,0,1,1)
 end
 
+function u.lerp(a,b,t)
+    return a + (b - a) * t
+    
+end
+
+function u.clamp(val,min,max)
+    return math.max(min, math.min(val, max))
+end
 return u

@@ -13,7 +13,6 @@ function platform:load()
 end
 
 function platform:update()
-    
 end
 
 function platform:draw()

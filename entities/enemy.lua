@@ -27,9 +27,7 @@ function enemy:load()
 end
  
 function enemy:update(dt, projectileList)
-    self.timer = self.timer - dt
-    --self.x = self.x + self.speed * dt
-    
+    self.timer = self.timer - dt 
     if self.timer <= 0 then
         local projectile = prjctile.new(self.x, self.y  + self.height/ 2 - 15,self)
         table.insert(projectileList, projectile)

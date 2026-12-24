@@ -1,10 +1,11 @@
+local Utils = require "system.utils"
 local player = {}
 player.__index = player 
 
-
-local parry_window = 0.2
+local perfect_window = 0.15
+local parry_window = 0.20
 local flash_window = 0.2
-local max_health = 10000
+local max_health = 100
 
 function player.new(playerX, playerY)
    local instance =  setmetatable({}, player)
@@ -25,41 +26,59 @@ function player.new(playerX, playerY)
     instance.damageTaken = false
     instance.parryCooldown = 0
     instance.healed = false
+    instance.perfect = false
+    instance.perfectParry = false
+    instance.perfectWindow = 0
+    instance.radiusParry = 0
+    instance.tokenCount = 0
     return instance
 end
 
 function player.load()
-
+    
 end 
 
 function player:update(dt)
     --player controls
     self.horzVelocity = 0
     if love.keyboard.isDown("a") then
-        self.horzVelocity = -self.speed
+        self.horzVelocity = -Utils.lerp(self.horzVelocity, 1000, 15 * dt)
     elseif love.keyboard.isDown("d") then
-        self.horzVelocity = self.speed
+        self.horzVelocity = Utils.lerp(self.horzVelocity, 1000, 15 * dt)
     end
     --gravity and parry
     self.vertVelocity = self.vertVelocity - self.gravity 
     self.y = self.y + self.vertVelocity * dt
     
     self.x = self.x + self.horzVelocity * dt
-    
+    self.x = Utils.clamp(self.x, 0 , 800 - self.width)
     --parry window
     if self.parryCooldown >= 0  then
-        self.parryCooldown = self.parryCooldown - dt
+        self.parryCooldown = math.max(0, self.parryCooldown - dt)
     end
-    if self.isParrying then 
-        self.parryWindow = self.parryWindow - dt
+    self.radiusParry = 35 * (self.parryWindow/ 12)
+    if self.perfectWindow >= 0 then
+        self.perfectWindow = math.max(0,self.perfectWindow - dt)
+    end
+    if self.perfectWindow <= 0 then
+            self.perfect = false
+        end
+    if self.perfectParry then
+        self.parryWindow = math.max(0,self.parryWindow - dt)
+        if self.parryWindow <= 0 then
+            self.perfectParry = false
+        end
+        
+    elseif self.isParrying then 
+        self.parryWindow = math.max(0,self.parryWindow - dt)
         if self.parryWindow <= 0 then
             self.isParrying = false
             
         end
+        
     end
-   
     --damage display    
-    self.flashTimer = self.flashTimer - dt
+    self.flashTimer = math.max(0,self.flashTimer - dt)
     if self.flashTimer <= 0 then
         if self.damageTaken then
         self.damageTaken = false
@@ -67,31 +86,35 @@ function player:update(dt)
             self.healed = false
         end
     end
-
-    
 end
 
 function player:draw()
 
      love.graphics.rectangle("fill", self.x , self.y, self.height, self.width)
         --parry visual 
-     if self.isParrying then 
+     
+     if self.perfectParry then
+        love.graphics.setColor(0,1,0, Utils.lerp(1,0,  0.1) )
+        love.graphics.setLineWidth(10)
+        love.graphics.rectangle("line", self.x, self.y, self.height, self.width)
+        --love.graphics.circle("fill", self.x, self.y, self.radiusParry)
+     elseif self.isParrying then 
         love.graphics.setColor(0,0,1)
-        love.graphics.rectangle("fill",self.x, self.y, self.height, self.width)   
-        --love.graphics.print(self.parryWindow, 10, 100, 0,1,1)
+        love.graphics.rectangle("fill",self.x, self.y,self.height, self.width )  
      end
 
      if self.damageTaken then
         love.graphics.setColor(1,0,0)
-        --love.graphics.print(self.flashTimer , 10, 50,0, 1,1)
-        --love.graphics.print(tostring(self.damageTaken), 10, 100, 0, 1, 1)
      elseif self.healed then
         love.graphics.setColor(0,1,0)
      else
         love.graphics.setColor(1,1,1)
      end
-
-    
+      love.graphics.print(tostring(self.perfectParry) , 400, 200, 0, 1 , 1)
+      love.graphics.print(self.parryCooldown, 450, 200, 0, 1 , 1)
+     love.graphics.print(self.parryWindow, 400, 150, 0, 1 , 1)
+     love.graphics.print(self.perfectWindow, 350, 100, 0, 1 , 1)
+     love.graphics.print(tostring(self.perfect), 300, 100, 0, 1, 1)
     love.graphics.print("health: " .. self.health , 10,10, 0 , 3, 3)
     love.graphics.setColor(1,1,1)
 end
@@ -99,33 +122,47 @@ end
 function player:keypressed(key)
     --jump
     if key == "w" and self.isOnground then 
-        self.vertVelocity = -90
+        self.vertVelocity = Utils.lerp(self.vertVelocity, -90, 1 )
         self.y = self.y + self.vertVelocity 
         self.isOnground = false
     end
     --parry
-    if  key == "l" and self.parryCooldown <= 0 then
-        self.parryCooldown = self.parryCooldown + 0.3
-        self.parryWindow = parry_window
-        self.isParrying = true
-       
+    if key == "l" then
+        if  (self.perfectWindow >= 0 or self.parryCooldown <= 0) and self.perfect then
+            self.parryWindow = perfect_window
+            self.perfectParry = true
+            self.parryCooldown = 0.05
+        elseif  self.parryCooldown <= 0 then
+            self.parryCooldown = self.parryCooldown + 0.3
+            self.parryWindow = parry_window
+            self.isParrying = true  
+        end
+    end
+    if key == "s" then
+        self.vertVelocity = Utils.lerp(self.vertVelocity, 300, 1)
     end
 end
 
 function player:takeDamage(amount)
     if self.health > 0 then
-    self.health = self.health - amount
-    self.damageTaken = true
-    self.flashTimer = flash_window
+        self.health = self.health - amount
+        self.damageTaken = true
+        self.flashTimer = flash_window
+        self.perfect = false
+        self.perfectParry = false
+        self.perfectWindow = 0
+        self.parryCooldown = self.parryCooldown + 0.3
     end
 end
 
 function player:heal(amount)
     if self.health > 0 then
-    self.health = self.health + amount
-    self.healed = true
-    self.flashTimer = flash_window
+        self.health = self.health + amount
+        self.healed = true
+        self.flashTimer = flash_window
     end
 end
 
 return player 
+
+--deepbluedinaosaurgy5rghyiuuyiudttg2
