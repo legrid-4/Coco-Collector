@@ -1,7 +1,8 @@
 
+
 local Projectile = {}
 Projectile.__index = Projectile
-
+local pro_sprite = love.graphics.newImage("sprites/projectile.png")
 function Projectile.new(px, py, enemy)
     local instance = setmetatable({}, Projectile)
     instance.x = px
@@ -13,8 +14,9 @@ function Projectile.new(px, py, enemy)
     instance.homing = true
     instance.damage = 25
     instance.show = true
-    instance.height = 8
-    instance.width = 8
+    instance.scale = 0.3
+    instance.height = pro_sprite:getHeight() * instance.scale
+    instance.width = pro_sprite:getWidth() * instance.scale
     instance.reflected = false
     return instance
 end
@@ -28,31 +30,25 @@ function Projectile:update(dt, obj, homing)
         self.angle = math.atan2(obj.y - self.y, obj.x - self.x)
         self.x = self.x + math.cos(self.angle) * self.speed * dt
         self.y = self.y + math.sin(self.angle) * self.speed* dt
-    elseif self.reflected and self.tie == obj and homing  then
+    elseif self.reflected and homing and self.tie == obj  then
         self.angle = math.atan2(obj.y - self.y, obj.x - self.x)
         self.x = self.x + math.cos(self.angle) * self.speed * dt
         self.y = self.y + math.sin(self.angle) * self.speed * dt
     
-    elseif not homing or self.tie.dead then
+    elseif not homing then
         self.speed = -self.speed
-       self.x = self.x + self.speed *dt
+       self.x = self.x + self.speed *dt 
     end
+
 end
 
 function Projectile:draw()
     if not self.reflected then
-        love.graphics.polygon("fill", 
-        self.x, self.y, 
-        self.x, self.y + self.height, 
-        self.x + self.width , self.y + self.height/2
-        )
-    elseif self.reflected or self.flip then
-        love.graphics.polygon("fill",
-        self.x, self.y,
-        self.x, self.y + self.height,
-        self.x - self.width, self.y + self.height/2
-        )
+        love.graphics.draw(pro_sprite, self.x, self.y, math.rad(self.angle), self.scale)
+    elseif self.reflected then
+        love.graphics.draw(pro_sprite, self.x, self.y, math.rad(self.angle) + math.pi , self.scale)
     end
+    love.graphics.print(tostring(self.tie.dead), 400, 150)
 end
 
 function Projectile:offScreen()
@@ -63,12 +59,10 @@ function Projectile:offScreen()
 end
 
 function Projectile:reverse()
-     self.speed = -self.speed
+     self.speed = -self.speed 
 end
 
-function Projectile:DeadOwnwer()
-    self.dead = true
-end
+
 
 
 

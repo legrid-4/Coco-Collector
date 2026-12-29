@@ -34,4 +34,14 @@ end
 function u.clamp(val,min,max)
     return math.max(min, math.min(val, max))
 end
+
+function u.scan(obj, table)
+    for i = 1,#table do
+        if table[i] == obj then
+            return true
+        end
+    end
+    return false
+    
+end
 return u

@@ -3,7 +3,7 @@ local player = {}
 player.__index = player 
 
 local perfect_window = 0.15
-local parry_window = 0.20
+local parry_window = 0.25
 local flash_window = 0.2
 local max_health = 100
 
@@ -31,6 +31,7 @@ function player.new(playerX, playerY)
     instance.perfectWindow = 0
     instance.radiusParry = 0
     instance.tokenCount = 0
+    
     return instance
 end
 
@@ -53,10 +54,11 @@ function player:update(dt)
     self.x = self.x + self.horzVelocity * dt
     self.x = Utils.clamp(self.x, 0 , 800 - self.width)
     --parry window
+    self.successfulParry = false
     if self.parryCooldown >= 0  then
         self.parryCooldown = math.max(0, self.parryCooldown - dt)
     end
-    self.radiusParry = 35 * (self.parryWindow/ 12)
+
     if self.perfectWindow >= 0 then
         self.perfectWindow = math.max(0,self.perfectWindow - dt)
     end
@@ -73,10 +75,11 @@ function player:update(dt)
         self.parryWindow = math.max(0,self.parryWindow - dt)
         if self.parryWindow <= 0 then
             self.isParrying = false
-            
         end
         
     end
+
+
     --damage display    
     self.flashTimer = math.max(0,self.flashTimer - dt)
     if self.flashTimer <= 0 then
@@ -94,10 +97,10 @@ function player:draw()
         --parry visual 
      
      if self.perfectParry then
-        love.graphics.setColor(0,1,0, Utils.lerp(1,0,  0.1) )
+        love.graphics.setColor(1,1,0, Utils.lerp(1,0,  0.2) )
         love.graphics.setLineWidth(10)
         love.graphics.rectangle("line", self.x, self.y, self.height, self.width)
-        --love.graphics.circle("fill", self.x, self.y, self.radiusParry)
+    
      elseif self.isParrying then 
         love.graphics.setColor(0,0,1)
         love.graphics.rectangle("fill",self.x, self.y,self.height, self.width )  
@@ -110,20 +113,17 @@ function player:draw()
      else
         love.graphics.setColor(1,1,1)
      end
-      love.graphics.print(tostring(self.perfectParry) , 400, 200, 0, 1 , 1)
-      love.graphics.print(self.parryCooldown, 450, 200, 0, 1 , 1)
-     love.graphics.print(self.parryWindow, 400, 150, 0, 1 , 1)
-     love.graphics.print(self.perfectWindow, 350, 100, 0, 1 , 1)
-     love.graphics.print(tostring(self.perfect), 300, 100, 0, 1, 1)
+    
     love.graphics.print("health: " .. self.health , 10,10, 0 , 3, 3)
     love.graphics.setColor(1,1,1)
 end
 
 function player:keypressed(key)
     --jump
+    local dt = love.timer.getDelta()
     if key == "w" and self.isOnground then 
-        self.vertVelocity = Utils.lerp(self.vertVelocity, -90, 1 )
-        self.y = self.y + self.vertVelocity 
+        self.vertVelocity = Utils.lerp(self.vertVelocity, -90, 1)
+        self.y = self.y + self.vertVelocity
         self.isOnground = false
     end
     --parry
