@@ -130,14 +130,14 @@ function play:update(dt)
     for i = #self.projectiles, 1, -1  do
         local pro = self.projectiles[i]
         if not pro.reflected then
-        pro:update(dt, self.player1, true)
+        pro:update(dt, self.player1, true, false)
            
         else
             if Utils.scan(pro.tie, self.enemies) and pro.reflected then
                 for j = #self.enemies , 1, -1 do
                     local en = self.enemies[j]
                     if pro.reflected then
-                        pro:update(dt,en, true)
+                        pro:update(dt,en, true, false)
                     end
                     if Utils.collisionCheck(en, pro) and pro.reflected then
                         pro.show = false
@@ -147,7 +147,7 @@ function play:update(dt)
                
                 end
             elseif pro.reflected and not Utils.scan(pro.tie, self.enemies) then
-                pro:update(dt, nil, false)
+                pro:update(dt, nil, false, false)
             end
         end
 

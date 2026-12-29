@@ -5,7 +5,7 @@ player.__index = player
 local perfect_window = 0.15
 local parry_window = 0.25
 local flash_window = 0.2
-local max_health = 10000
+local max_health = 100
 
 function player.new(playerX, playerY)
    local instance =  setmetatable({}, player)
@@ -34,6 +34,8 @@ function player.new(playerX, playerY)
     instance.tokenCount = 0
     instance.afterImages = {}
     instance.imageTimer = 0.02
+    instance.shield = 150
+    instance.recoverTime = 2
     return instance
 end
 
@@ -78,7 +80,13 @@ function player:update(dt)
     self.x = self.x + self.horzVelocity * dt
     self.x = Utils.clamp(self.x, 0 , 800 - self.width)
     --parry window
-    self.successfulParry = false
+    if self.shield <= 0 then
+      self.recoverTime = math.max(0,self.recoverTime - dt )
+    end
+    if self.recoverTime <= 0 then
+        self.shield = 150
+        self.recoverTime = 2
+    end
     if self.parryCooldown >= 0  then
         self.parryCooldown = math.max(0, self.parryCooldown - dt)
     end
@@ -135,9 +143,13 @@ function player:draw()
         love.graphics.setColor(0,0,1)
         love.graphics.rectangle("fill",self.x, self.y,self.height, self.width )  
         love.graphics.circle("fill", 780, 20, 10)
-     elseif self.parryCooldown > 0 then
+     elseif self.parryCooldown > 0  then
         love.graphics.setColor(0,0,1, 0.6)
+        if self.shield <= 0 then 
+            love.graphics.rectangle("fill", self.x, self.y, self.height, self.width)
+        end
         love.graphics.circle("fill", 780, 20, 10)
+     
      end
 
      if self.damageTaken then
@@ -162,11 +174,11 @@ function player:keypressed(key)
     end
     --parry
     if key == "l" then
-        if  (self.perfectWindow >= 0 or self.parryCooldown <= 0) and self.perfect then
+        if  ((self.perfectWindow >= 0 or self.parryCooldown <= 0) and self.perfect) and self.shield >= 0 then
             self.parryWindow = perfect_window
             self.perfectParry = true
             self.parryCooldown = 0.05
-        elseif  self.parryCooldown <= 0 then
+        elseif  self.parryCooldown <= 0 and self.shield >= 0 then
             self.parryCooldown = self.parryCooldown + 0.3
             self.parryWindow = parry_window
             self.isParrying = true  
@@ -193,6 +205,11 @@ function player:heal(amount)
         self.healed = true
         self.flashTimer = flash_window
     end
+end
+
+function player:shieldDamge(amount)
+    self.shield = self.shield - amount
+    
 end
 
 return player 

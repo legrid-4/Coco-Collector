@@ -52,8 +52,7 @@ function Bstage:update(dt)
     end
    
 
-
-
+    
     for i = #self.platforms, 1, -1 do 
         local plat = self.platforms[i]
         local overX = math.min(self.player1.x + self.player1.width - plat.x, plat.x + plat.width - self.player1.x)
@@ -81,7 +80,12 @@ function Bstage:update(dt)
                 self.player1.y = plat.y + plat.height
             end
         end
-
+        for j = #self.projectiles, 1,-1 do 
+            local pro = self.projectiles[j]
+            if Utils.collisionCheck(pro,plat) then
+                table.remove(self.projectiles, j)
+            end
+        end
     end
 
    
@@ -95,14 +99,19 @@ function Bstage:update(dt)
 
     for i = #self.projectiles, 1, -1  do
         local pro = self.projectiles[i]
-        if not pro.reflected then
-        pro:update(dt, self.player1, true)
+        if not pro.reflected  then
+            if self.boss.spam then
+            pro:update(dt, self.player1, true, false)
+            elseif self.boss.hell then
+                pro:update(dt, self.player1, false, true)
+            end
            
         else
          
                 
             if pro.reflected then
-                pro:update(dt,self.boss, true)
+                pro:update(dt,self.boss, true, false)
+                
             end
             if Utils.collisionCheck(self.boss, pro) and pro.reflected then
                 pro.show = false
@@ -121,11 +130,13 @@ function Bstage:update(dt)
                 pro.reflected = true
                 self.player1.perfect = true
                 self.player1.perfectWindow = 0.3
+                self.player1:shieldDamge(0)
             end
         elseif self.player1.perfectParry then
             if  Utils.collisionCheck(parryBox, pro) and not pro.reflected then
                 pro.reflected = true
                 self.player1.perfectWindow = self.player1.perfectWindow + 0.3
+                self.player1:shieldDamge(40)
             end
         
         else
@@ -236,9 +247,11 @@ function Bstage:restart()
     self.player1.y = 300
     self.player1.health = 100
     self.player1.parryCooldown = 0
-   
+    self.player1.recoverTime = 0
+    self.player1.shield = 100
     self.projectiles = {}
-    
+    self.boss = nil
+    self.boss = Boss.new()
 end
 
 

@@ -17,6 +17,7 @@ function Projectile.new(px, py, enemy)
     instance.height = pro_sprite:getHeight() * instance.scale
     instance.width = pro_sprite:getWidth() * instance.scale
     instance.reflected = false
+    
     return instance
 end
 
@@ -24,14 +25,16 @@ function Projectile:load()
 
 end
 
-function Projectile:update(dt, obj, homing)
-    if not self.reflected and homing then
+function Projectile:update(dt, obj, homing, straight)
+    if straight then
+        self.y = self.y + self.speed * dt
+    elseif not self.reflected and homing then
         self.angle = math.atan2(obj.y - self.y, obj.x - self.x)
-        self.x = self.x + math.cos(self.angle) * self.speed * dt
-        self.y = self.y + math.sin(self.angle) * self.speed* dt
+        self.x = self.x + math.cos(self.angle) * self.speed * dt 
+        self.y = self.y + math.sin(self.angle) * self.speed* dt 
     elseif self.reflected and homing and self.tie == obj  then
         self.angle = math.atan2(obj.y - self.y, obj.x - self.x)
-        self.x = self.x + math.cos(self.angle) * self.speed * dt
+        self.x = self.x + math.cos(self.angle) * self.speed * dt 
         self.y = self.y + math.sin(self.angle) * self.speed * dt
     elseif not homing then
         self.speed = -self.speed
@@ -51,6 +54,8 @@ end
 
 function Projectile:offScreen()
     if self.x < 0 or self.x > 800 then
+        return true
+    elseif self.y > 600 then
         return true
     end
     return false
