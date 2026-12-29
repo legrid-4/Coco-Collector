@@ -2,9 +2,7 @@ local menu = require("system.menuS")
 GSM = require("system.GameStateManager")
 Playing = require("system.playS")
 Controls = require("system.controls")
--- should i have written comments?
-
-local gMenu 
+BossStage = require ("system.BossStageS")
 
 
 --[[ add sfx, bug fixes, music, sprites, better pause,

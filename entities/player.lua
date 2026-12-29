@@ -5,13 +5,14 @@ player.__index = player
 local perfect_window = 0.15
 local parry_window = 0.25
 local flash_window = 0.2
-local max_health = 100
+local max_health = 10000
 
 function player.new(playerX, playerY)
    local instance =  setmetatable({}, player)
     instance.x = playerX
     instance.y = playerY 
     instance.health = max_health
+    instance.defence = 0
     instance.speed = 500
     instance.horzVelocity = 0
     instance.gravity = -9.8
@@ -29,9 +30,10 @@ function player.new(playerX, playerY)
     instance.perfect = false
     instance.perfectParry = false
     instance.perfectWindow = 0
-    instance.radiusParry = 0
+    instance.fastfalling = false
     instance.tokenCount = 0
-    
+    instance.afterImages = {}
+    instance.imageTimer = 0.02
     return instance
 end
 
@@ -40,13 +42,35 @@ function player.load()
 end 
 
 function player:update(dt)
-    --player controls
+    --afterimages
+    for i = #self.afterImages ,1,-1 do
+        local img = self.afterImages[i]
+        img[3] = img[3] - dt
+        if img[3] <= 0 then
+            table.remove(self.afterImages, i)
+        end
+    end
+
+    if self.imageTimer >= 0 then
+        self.imageTimer = math.max(0,self.imageTimer - dt)
+    end
+    -- player controls
+    self.defence = 0
     self.horzVelocity = 0
     if love.keyboard.isDown("a") then
         self.horzVelocity = -Utils.lerp(self.horzVelocity, 1000, 15 * dt)
     elseif love.keyboard.isDown("d") then
         self.horzVelocity = Utils.lerp(self.horzVelocity, 1000, 15 * dt)
+    elseif love.keyboard.isDown("s") and not self.isOnground then
+        self.defence = 10
+        self.vertVelocity = Utils.lerp(self.vertVelocity, 1000, 5* dt)
+        if self.imageTimer <= 0 then
+            table.insert(self.afterImages, {self.x, self.y, 0.3})
+            self.imageTimer = 0
+        end
     end
+
+   
     --gravity and parry
     self.vertVelocity = self.vertVelocity - self.gravity 
     self.y = self.y + self.vertVelocity * dt
@@ -94,16 +118,26 @@ end
 function player:draw()
 
      love.graphics.rectangle("fill", self.x , self.y, self.height, self.width)
+      love.graphics.circle("fill", 780, 20, 10)
         --parry visual 
-     
+     for i,v in ipairs(self.afterImages) do
+        love.graphics.setColor(1,1,1,v[3])
+        love.graphics.rectangle("fill", v[1], v[2], self.height, self.width)
+
+     end
      if self.perfectParry then
         love.graphics.setColor(1,1,0, Utils.lerp(1,0,  0.2) )
         love.graphics.setLineWidth(10)
         love.graphics.rectangle("line", self.x, self.y, self.height, self.width)
+         love.graphics.circle("fill", 780, 20, 10)
     
      elseif self.isParrying then 
         love.graphics.setColor(0,0,1)
         love.graphics.rectangle("fill",self.x, self.y,self.height, self.width )  
+        love.graphics.circle("fill", 780, 20, 10)
+     elseif self.parryCooldown > 0 then
+        love.graphics.setColor(0,0,1, 0.6)
+        love.graphics.circle("fill", 780, 20, 10)
      end
 
      if self.damageTaken then
@@ -138,14 +172,12 @@ function player:keypressed(key)
             self.isParrying = true  
         end
     end
-    if key == "s" then
-        self.vertVelocity = Utils.lerp(self.vertVelocity, 300, 1)
-    end
+    
 end
 
 function player:takeDamage(amount)
     if self.health > 0 then
-        self.health = self.health - amount
+        self.health = self.health + self.defence - amount
         self.damageTaken = true
         self.flashTimer = flash_window
         self.perfect = false
@@ -165,4 +197,3 @@ end
 
 return player 
 
---deepbluedinaosaurgy5rghyiuuyiudttg2

@@ -10,7 +10,6 @@ function Projectile.new(px, py, enemy)
     instance.tie = enemy
     instance.speed = 350
     instance.angle = 0
-    instance.turnSpeed = 0
     instance.homing = true
     instance.damage = 25
     instance.show = true
@@ -34,7 +33,6 @@ function Projectile:update(dt, obj, homing)
         self.angle = math.atan2(obj.y - self.y, obj.x - self.x)
         self.x = self.x + math.cos(self.angle) * self.speed * dt
         self.y = self.y + math.sin(self.angle) * self.speed * dt
-    
     elseif not homing then
         self.speed = -self.speed
        self.x = self.x + self.speed *dt 
@@ -48,7 +46,7 @@ function Projectile:draw()
     elseif self.reflected then
         love.graphics.draw(pro_sprite, self.x, self.y, math.rad(self.angle) + math.pi , self.scale)
     end
-    love.graphics.print(tostring(self.tie.dead), 400, 150)
+    
 end
 
 function Projectile:offScreen()

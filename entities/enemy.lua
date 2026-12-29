@@ -18,7 +18,7 @@ function enemy.new(ex, ey, cl)
     instance.flashTimer = 0
     instance.gravity = -9.8
     instance.vertVelocity = 100
-    instance.dead = false
+    
     return instance
 end
 

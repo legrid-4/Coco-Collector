@@ -16,7 +16,7 @@ end
 
 
 function menu:load()
-   will = love.graphics.newImage("sprites/noname.png")
+  -- will = love.graphics.newImage("sprites/noname.png")
 end
 
 function menu.update()
@@ -24,7 +24,7 @@ function menu.update()
 end
 
 function menu:draw()
-    local margin = 40
+    
     --menu display
     love.graphics.print("welcome",400,100,0 , 3, 3)
     for i, v in ipairs(self.selectors) do
@@ -35,17 +35,15 @@ function menu:draw()
             love.graphics.setColor(unpack(self.selectors[i][5]))
         end
       
-        love.graphics.print(i,40,30)
         love.graphics.print(self.selectors[i][1], self.selectors[i][2], self.selectors[i][3],0,self.selectors[i][4])
-        --love.graphics.print(self.selectors[2][1], self.selectors[2][2], self.selectors[2][3],0,self.selectors[2][4])
-        love.graphics.print(i,50,30)
+        
         
         
         
     end
     love.graphics.setColor(1,1,1)
-    love.graphics.print(tostring(self.selectedIndex), 30,30)
-    love.graphics.draw(will,400,200 ,nil,0.1)
+    
+    --love.graphics.draw(will,400,200 ,nil,0.1)
     love.graphics.print("w and s to for selcting", 100, 200, 0, 2, 2)
     love.graphics.setColor(1,1,1)
 end
@@ -64,7 +62,9 @@ function menu:keypressed(key)
             self.selectedIndex = 3
         end
     end
-
+    if key == "b" then
+        gamestate:changeState(BossStage.new())
+    end
     if key == "return" then
         if self.selectors[self.selectedIndex][1] == "play" then
             gamestate:changeState(Playing.new())

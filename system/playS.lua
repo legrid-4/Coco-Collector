@@ -17,7 +17,7 @@ function play.new()
     instance.waveNum = 1
     instance.waveDelay = 3
     instance.waveTimer = 0
-    instance.waveEnd = 5
+    instance.waveEnd = 4
     instance.status = "play"
     instance.startTimer = 3
     instance.startDelay = 0
@@ -30,6 +30,7 @@ function play:load()
    --[[ local bgm = love.audio.newSource("", "stream")
     bgm:setLooping(true)
     bgm:play()]]
+
      self.player1 = Player.new(300,100)
      table.insert(self.platforms, platfrms.new(0,500, 800, 30)) --ground
      table.insert(self.platforms, platfrms.new(100,150,75, 14)) -- top 2
@@ -186,11 +187,18 @@ function play:update(dt)
     for i = #self.enemies, 1,-1 do
         local en = self.enemies[i]
         en:update(dt, self.projectiles)
-         if en.health == 0 then
-                en.dead = true
+        if en.health == 0 and self.bossSpawned then
+            table.remove(self.enemies, i)
+            
+        elseif en.health == 0 then
+                
                 self.player1:heal(25)
                 table.remove(self.enemies, i)
+        
         end
+    end
+    if self.player1.health >= 250 and self.waveNum > self.waveEnd then
+        gamestate:changeState(BossStage.new())
     end
     if self.waveNum > self.waveEnd then
         self.status = "win"
@@ -200,8 +208,8 @@ end
 function play:draw()
     self.player1:draw()
 
-    if #self.enemies == 0 then
-        love.graphics.print("Start in: " .. self.waveTimer)
+    if #self.enemies == 0 and #self.tokens == 0 and self.waveNum ~= 5 then
+        love.graphics.print("Start in: " .. self.waveTimer, 300, 100,0, 2, 2)
     end
 
     for i,pro in ipairs(self.projectiles) do
@@ -239,6 +247,8 @@ function play:draw()
         love.graphics.setColor(0,0,0,0.8)
         love.graphics.rectangle("fill",0,0, 800, 600)
         love.graphics.setColor(1,1,1,1)
+        love.graphics.rectangle("line", 50, 50, 700, 500)
+         love.graphics.print("TIP: pressing [s] begins fastfall, giving +10 defence ", 100, 500,0, 2)
         love.graphics.print("press space to continue", 100, 200,0,3,3)
         love.graphics.print("press r to restart", 100, 300,0,3,3)
         love.graphics.print("press q to return to main menu", 100,400,0, 3, 3)
@@ -276,20 +286,12 @@ function play:restart()
     self.player1.x = 300
     self.player1.y = 300
     self.player1.health = 100
+    self.player1.parryCooldown = 0
     self.waveNum = 1
     self.spawnTimer = 10
-    for i,v in ipairs(self.enemies) do
-        table.remove(self.enemies, i)
-    end
-    for i,v in ipairs(self.projectiles) do
-        table.remove(self.projectiles, i)
-    end
-    for i,v in ipairs(self.projectiles) do
-        table.remove(self.projectiles, i)
-    end
-    for i,v in ipairs(self.tokens) do
-        table.remove(self.tokens, i)
-    end
+    self.enemies = {}
+    self.projectiles = {}
+    self.tokens = {}
     table.insert(self.enemies, Enemy.new(self.platforms[2].x, 200, 2))
     table.insert(self.enemies, Enemy.new(self.platforms[2].x, 350, 2))
     table.insert(self.tokens, Token.new(400,190))
