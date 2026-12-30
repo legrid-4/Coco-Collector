@@ -2,13 +2,14 @@
 Coco Collector is a simple game about parrying projectiles and collecting coconut tokens.
 ## how to play 
 Play, defeat enemies, and collect all tokens to progress through 4 waves. 
-There's also a boss if you can reach it or press [b].
+There's also a boss if you can reach it or press [b] in menu.
  ## Controls
 A and D to move left and right.
 W to jump, S to fastfall.
 Press L to parry/
 W and S for selecting in menu.
 Hit enter to enter option.
+P to pause
 ## tech stack 
 lua, LÖVE2D, LibreSprite
 ## details on development
@@ -29,6 +30,7 @@ https://github.com/user-attachments/assets/1329be9b-6c30-43a9-9e6e-35043bf104c8
 1. Download from here https://legrid.itch.io/coco-collector
   -- open exe file
   -- Windows will probably block it with smart app control, click continue if it allows.
-2. Use love 2d by downloading here https://love2d.org
+2. Use love 2d by downloading here https://love2d.org (I recommend this method since player movement is a bit slow in the first option)
    -- download Coco Collector .love file from the same itch.io page in option 1
+   -- open Coco-Collector.love
    
